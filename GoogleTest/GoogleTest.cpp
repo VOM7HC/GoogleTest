@@ -1,20 +1,52 @@
-// GoogleTest.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
+#include "Calculator.h"
 
-#include <iostream>
+#include <gmock/gmock.h>
+#include <gtest/gtest.h>
 
-int main()
+TEST(CalculatorTest, AddsTwoNumbers)
 {
-    std::cout << "Hello World!\n";
+    const Calculator calculator;
+
+    EXPECT_EQ(calculator.add(2, 3), 5);
 }
 
-// Run program: Ctrl + F5 or Debug > Start Without Debugging menu
-// Debug program: F5 or Debug > Start Debugging menu
+TEST(CalculatorTest, ThrowsWhenDividingByZero)
+{
+    const Calculator calculator;
 
-// Tips for Getting Started: 
-//   1. Use the Solution Explorer window to add/manage files
-//   2. Use the Team Explorer window to connect to source control
-//   3. Use the Output window to see build output and other messages
-//   4. Use the Error List window to view errors
-//   5. Go to Project > Add New Item to create new code files, or Project > Add Existing Item to add existing code files to the project
-//   6. In the future, to open this project again, go to File > Open > Project and select the .sln file
+    EXPECT_THROW(calculator.divide(10, 0), std::invalid_argument);
+}
+
+class CalculatorFixture : public testing::Test
+{
+protected:
+    Calculator calculator;
+};
+
+TEST_F(CalculatorFixture, DividesWholeNumbers)
+{
+    EXPECT_EQ(calculator.divide(12, 3), 4);
+}
+
+class MockNumberSource : public NumberSource
+{
+public:
+    MOCK_METHOD(int, next, (), (override));
+};
+
+TEST(NumberSourceTest, SumsTwoValuesFromMock)
+{
+    MockNumberSource source;
+    EXPECT_CALL(source, next())
+        .Times(2)
+        .WillOnce(testing::Return(7))
+        .WillOnce(testing::Return(5));
+
+    EXPECT_EQ(sumNextTwo(source), 12);
+}
+
+int main(int argc, char** argv)
+{
+    testing::InitGoogleMock(&argc, argv);
+    return RUN_ALL_TESTS();
+}
